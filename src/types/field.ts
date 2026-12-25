@@ -48,3 +48,28 @@ export interface EventLogEntry {
   level: "info" | "ok" | "error";
   message: string;
 }
+
+export interface AlarmRule {
+  nodeId: string;
+  highLimit?: number;
+  lowLimit?: number;
+  enabled: boolean;
+}
+
+export interface AlarmEvent {
+  id: number;
+  timestamp_ms: number;
+  node_id: string;
+  display_name: string;
+  value: number;
+  threshold_type: "HIGH" | "LOW";
+  limit: number;
+  acknowledged: boolean;
+}
+
+export interface DiscoveredBacnetDevice {
+  device_id: number;
+  ip_addr: string;
+  max_apdu: number;
+  summary: string;
+}

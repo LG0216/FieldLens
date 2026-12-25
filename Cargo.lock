@@ -87,7 +87,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "bacnet-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "opcua-core",
  "serde",
@@ -742,7 +742,7 @@ dependencies = [
 
 [[package]]
 name = "fieldlens-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bacnet-core",
  "opcua-core",
@@ -1965,7 +1965,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "opcua-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
@@ -2306,7 +2306,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "s7-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "opcua-core",
  "serde",

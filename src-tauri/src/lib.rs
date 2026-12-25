@@ -2,7 +2,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use bacnet_core::{build_bacnet_whois_packet, SimulatedBacnetBuilding};
+use bacnet_core::{
+    build_bacnet_whois_packet, parse_bacnet_iam_packet, DiscoveredBacnetDevice,
+    SimulatedBacnetBuilding,
+};
 use opcua_core::{build_opcua_hello_message, AddressNode, NodeUpdate, SimulatedOpcUaServer};
 use s7_core::SimulatedS7Plc;
 use serde::{Deserialize, Serialize};
@@ -108,6 +111,44 @@ fn call_node_method(state: State<'_, FieldState>, node_id: String) -> Result<Str
         .lock()
         .map_err(|_| "Lock error".to_string())?
         .call_method(&node_id)
+}
+
+#[tauri::command]
+async fn scan_bacnet_devices(
+    broadcast_addr: String,
+    timeout_ms: u64,
+) -> Result<Vec<DiscoveredBacnetDevice>, String> {
+    let sock = UdpSocket::bind("0.0.0.0:0")
+        .await
+        .map_err(|e| format!("UDP bind failed: {}", e))?;
+    let _ = sock.set_broadcast(true);
+    let pkt = build_bacnet_whois_packet();
+    let target = if broadcast_addr.contains(':') {
+        broadcast_addr
+    } else {
+        format!("{}:47808", broadcast_addr)
+    };
+    sock.send_to(&pkt, &target)
+        .await
+        .map_err(|e| format!("Who-Is send failed ({}): {}", target, e))?;
+
+    let mut found = Vec::new();
+    let deadline = tokio::time::Instant::now() + Duration::from_millis(timeout_ms.clamp(200, 3000));
+    let mut buf = [0u8; 512];
+    while tokio::time::Instant::now() < deadline {
+        let rem = deadline.saturating_duration_since(tokio::time::Instant::now());
+        match tokio::time::timeout(rem, sock.recv_from(&mut buf)).await {
+            Ok(Ok((n, addr))) => {
+                if let Some(dev) = parse_bacnet_iam_packet(&buf[..n], &addr.to_string()) {
+                    if !found.iter().any(|d: &DiscoveredBacnetDevice| d.device_id == dev.device_id) {
+                        found.push(dev);
+                    }
+                }
+            }
+            _ => break,
+        }
+    }
+    Ok(found)
 }
 
 #[tauri::command]
@@ -241,6 +282,7 @@ pub fn run() {
             write_node_value,
             call_node_method,
             probe_endpoint,
+            scan_bacnet_devices,
         ])
         .run(tauri::generate_context!())
         .expect("error while running FieldLens");

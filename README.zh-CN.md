@@ -24,8 +24,8 @@
 无需配置开发环境，直接前往 GitHub Releases 下载最新安装包即可使用：
 
 * **Windows 10 / 11 (64 位)**：打开 [**GitHub Releases 最新版本**](https://github.com/LG0216/FieldLens/releases/latest)，下载以下任意一种安装包：
-  * `FieldLens_0.1.0_x64-setup.exe` *（NSIS 安装包，仅 1.9 MB，推荐）*
-  * `FieldLens_0.1.0_x64_en-US.msi` *（MSI 安装包，2.8 MB）*
+  * `FieldLens_0.2.0_x64-setup.exe` *（NSIS 安装包，仅 1.9 MB，推荐）*
+  * `FieldLens_0.2.0_x64_en-US.msi` *（MSI 安装包，2.8 MB）*
 
 ## 界面预览
 
@@ -48,8 +48,12 @@
 
 ---
 
-## 核心功能（v0.1.0）
+## 核心功能（v0.2.0）
 
+- **实时报警与阈值监控（Alarms & Conditions）**：支持给任意节点配置高/低限阈值，越限时自动高亮告警、支持一键 **确认 / 全部确认** 与报警记录 CSV 导出。
+- **数据录制与离线回放（Data Logger）**：一键录制多节点实时曲线并导出 JSONL，支持重新加载到 60fps 趋势图进行离线缩放复盘。
+- **工业点表 CSV 批量导入导出 & `Ctrl+K` 命令面板**：支持导入导出含报警阈值的标准点表 CSV，支持 `Ctrl+K` 全键盘快捷操作。
+- **真机协议诊断增强**：内置局域网 BACnet/IP `Who-Is` / `I-Am` 真实设备扫描、OPC-UA 安全策略选项（`None` / `Basic256Sha256`）与西门子 S7 `Rack / Slot` 配置。
 - **OPC-UA 客户端（`opcua-core`）**：树状地址空间浏览（Address Space Tree）、实时 Data Access 订阅视图（含 `StatusCode` 质量标识）、设定值写入（Write）与远程方法调用（`Call()`）。
 - **BACnet/IP 客户端（`bacnet-core`）**：支持标准 `Who-Is` 广播探测，内置楼宇自控设备模型（空调机组 `AHU-01`、冷机 `Chiller-02`、`AI`/`AO` 点位）。
 - **Siemens S7 客户端（`s7-core`）**：支持西门子 DB 块符号地址解析（如 `DB1.DBD0`、`DB1.DBW12`）与实时点位读写。

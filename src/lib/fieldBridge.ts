@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { isTauriRuntime, useFieldStore } from "../store/useFieldStore";
 import type {
   AddressNode,
+  DiscoveredBacnetDevice,
   FieldProtocol,
   NodeUpdate,
   TickPayload,
@@ -398,4 +399,31 @@ export async function callNodeMethod(nodeId: string): Promise<void> {
     return;
   }
   st.pushLog("ok", `Method ${nodeId}() executed — 0x00000000 Good`);
+}
+
+export async function scanBacnetLan(): Promise<void> {
+  const st = useFieldStore.getState();
+  if (!isTauriRuntime()) {
+    st.pushLog(
+      "info",
+      "BACnet Who-Is Scan (Preview): Found Device #1001 (AHU-01) & #1002 (Chiller-02)"
+    );
+    return;
+  }
+  st.pushLog("info", `Sending BACnet/IP Who-Is broadcast to ${st.endpoint}...`);
+  try {
+    const devs = await invoke<DiscoveredBacnetDevice[]>("scan_bacnet_devices", {
+      broadcastAddr: st.endpoint,
+      timeoutMs: 1200,
+    });
+    if (devs.length === 0) {
+      st.pushLog("info", "BACnet Who-Is finished: 0 external I-Am replies received.");
+    } else {
+      for (const d of devs) {
+        st.pushLog("ok", `Discovered ${d.summary}`);
+      }
+    }
+  } catch (err) {
+    st.pushLog("error", String(err));
+  }
 }

@@ -1,5 +1,14 @@
 use opcua_core::{AddressNode, NodeClass, NodeUpdate, StatusQuality};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DiscoveredBacnetDevice {
+    pub device_id: u32,
+    pub ip_addr: String,
+    pub max_apdu: u16,
+    pub summary: String,
+}
 
 /// Build a standard BACnet/IP `Who-Is` broadcast discovery packet (UDP port 47808).
 /// BVLC (0x81, 0x0B Original-Broadcast-NPDU) + NPDU (v1, global broadcast) + APDU (Unconfirmed Who-Is 0x08).
@@ -24,6 +33,28 @@ pub fn parse_bvlc_summary(bytes: &[u8]) -> Option<String> {
     };
     let len = u16::from_be_bytes([bytes[2], bytes[3]]);
     Some(format!("BACnet/IP {} ({}B)", func, len))
+}
+
+/// Parse a BACnet/IP Unconfirmed `I-Am` packet and extract Device Object Instance ID.
+pub fn parse_bacnet_iam_packet(bytes: &[u8], ip_addr: &str) -> Option<DiscoveredBacnetDevice> {
+    if bytes.len() < 12 || bytes[0] != 0x81 {
+        return None;
+    }
+    // Locate APDU Unconfirmed-Request (0x10) + I-Am Service (0x00)
+    let pos = bytes.windows(2).position(|w| w == [0x10, 0x00])?;
+    let apdu = &bytes[pos + 2..];
+    // Tag 0xC4 = Application Tag 12 (BACnetObjectIdentifier), length 4 bytes
+    if apdu.len() >= 5 && apdu[0] == 0xC4 {
+        let obj_word = u32::from_be_bytes([apdu[1], apdu[2], apdu[3], apdu[4]]);
+        let device_id = obj_word & 0x003F_FFFF;
+        return Some(DiscoveredBacnetDevice {
+            device_id,
+            ip_addr: ip_addr.to_string(),
+            max_apdu: 1476,
+            summary: format!("BACnet Device #{} @ {}", device_id, ip_addr),
+        });
+    }
+    None
 }
 
 /// Built-in zero-hardware Smart Building BACnet/IP simulator (AHU + Chiller).
@@ -191,5 +222,17 @@ mod tests {
         assert_eq!(pkt.len(), 12);
         let summary = parse_bvlc_summary(&pkt).unwrap();
         assert!(summary.contains("Original-Broadcast-NPDU"));
+    }
+
+    #[test]
+    fn parses_bacnet_iam_device_id() {
+        // BVLC + NPDU + APDU(0x10 0x00 I-Am) + ObjectIdentifier(Device=1001 => type 8 << 22 | 1001 = 0x020003E9)
+        let pkt = vec![
+            0x81, 0x0B, 0x00, 0x11, 0x01, 0x20, 0xFF, 0xFF, 0x00, 0xFF,
+            0x10, 0x00, 0xC4, 0x02, 0x00, 0x03, 0xE9,
+        ];
+        let dev = parse_bacnet_iam_packet(&pkt, "192.168.1.50:47808").unwrap();
+        assert_eq!(dev.device_id, 1001);
+        assert!(dev.summary.contains("1001"));
     }
 }

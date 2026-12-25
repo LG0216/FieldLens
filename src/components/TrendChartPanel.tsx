@@ -2,22 +2,37 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Activity,
   Camera,
+  Circle,
+  Download,
   FileSpreadsheet,
   Pause,
   Play,
   RotateCcw,
+  Upload,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { useFieldStore } from "../store/useFieldStore";
 import { I18N } from "../lib/i18n";
+import type { TrendPoint } from "../types/field";
 
 const PALETTE = ["#34d399", "#38bdf8", "#fbbf24", "#a78bfa", "#fb7185", "#2dd4bf"];
 
 export const TrendChartPanel: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { watchedNodeIds, trendPaused, lang, toggleTrendPaused } =
-    useFieldStore();
+  const replayFileRef = useRef<HTMLInputElement>(null);
+  const {
+    watchedNodeIds,
+    trendPaused,
+    recording,
+    recordedPoints,
+    replayMode,
+    lang,
+    toggleTrendPaused,
+    toggleRecording,
+    loadReplayPoints,
+    exitReplayMode,
+  } = useFieldStore();
   const t = I18N[lang];
   const [zoom, setZoom] = useState(1);
   const hoverRef = useRef<{ x: number; y: number } | null>(null);
@@ -209,6 +224,42 @@ export const TrendChartPanel: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportRecording = () => {
+    const pts = useFieldStore.getState().recordedPoints;
+    const jsonl = pts.map((p) => JSON.stringify(p)).join("\n");
+    const blob = new Blob([jsonl], { type: "application/x-ndjson" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `fieldlens-recording-${Date.now()}.jsonl`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportReplay = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const lines = String(reader.result)
+          .split(/\r?\n/)
+          .filter(Boolean);
+        const pts = lines.map((l) => JSON.parse(l) as TrendPoint);
+        if (pts.length > 0) {
+          loadReplayPoints(pts);
+          useFieldStore
+            .getState()
+            .pushLog("ok", `Loaded ${pts.length} recorded points for offline replay.`);
+        }
+      } catch {
+        useFieldStore.getState().pushLog("error", "Invalid JSONL recording file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
   return (
     <section className="h-[250px] bg-slate-950 border-b border-slate-800 flex flex-col shrink-0">
       <div className="h-8 px-3 bg-slate-900/70 border-b border-slate-800 flex items-center justify-between text-xs">
@@ -263,6 +314,47 @@ export const TrendChartPanel: React.FC = () => {
               <RotateCcw className="w-3 h-3" />
             </button>
           )}
+          <button
+            onClick={toggleRecording}
+            className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] border ${
+              recording
+                ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
+                : "bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300"
+            }`}
+          >
+            <Circle
+              className={`w-2.5 h-2.5 ${recording ? "fill-rose-400 text-rose-400 animate-pulse" : "text-rose-400"}`}
+            />
+            {recording ? `${t.recordStop} (${recordedPoints.length})` : t.recordStart}
+          </button>
+          {recordedPoints.length > 0 && !recording && (
+            <button
+              onClick={handleExportRecording}
+              title={t.exportRecording}
+              className="p-1 rounded bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300"
+            >
+              <Download className="w-3 h-3" />
+            </button>
+          )}
+          <button
+            onClick={() => (replayMode ? exitReplayMode() : replayFileRef.current?.click())}
+            title={replayMode ? t.exitReplay : t.loadReplay}
+            className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+              replayMode
+                ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
+                : "bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300"
+            }`}
+          >
+            <Upload className="w-2.5 h-2.5" />
+            {replayMode ? t.exitReplay : t.loadReplay}
+          </button>
+          <input
+            ref={replayFileRef}
+            type="file"
+            accept=".jsonl,.json"
+            onChange={handleImportReplay}
+            className="hidden"
+          />
           <button
             onClick={handleExportPng}
             title="Export PNG"

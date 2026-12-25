@@ -1,7 +1,7 @@
 {
   "name": "fieldlens",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Modern cross-platform open-source OPC-UA, BACnet/IP & Siemens S7 debugging client (UaExpert alternative)",
   "type": "module",
   "scripts": {
