@@ -1,0 +1,55 @@
+<div align="center">
+
+# FieldLens
+
+**A modern, ultra-lightweight open-source OPC-UA, BACnet/IP & Siemens S7 debugging client — the modern cross-platform alternative to UaExpert & Yabe.**
+
+Built with **Rust + Tauri v2 + React + TypeScript** (~2 MB native installer).
+
+[English](./README.md) | [简体中文](./README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+
+</div>
+
+---
+
+## Why FieldLens?
+
+| Feature | Traditional Tools (UaExpert / Yabe) | FieldLens |
+| :--- | :--- | :--- |
+| **License** | Closed-source / legacy licenses | **100% Free & Open Source (MIT)** |
+| **UI & Footprint** | Legacy WinForms/Qt UI | **Modern Dark IDE UI, ~2 MB Rust + Tauri v2 native app** |
+| **Protocols** | Single-protocol silos | **OPC-UA (`opc.tcp`) + BACnet/IP (`UDP 47808`) + Siemens S7 (`Port 102`)** |
+| **Zero-Hardware Testing** | Requires physical PLC / server | **Built-in simulated factory line, smart building & S7-1500 PLC** |
+| **Visualization** | Basic static charts | **60fps multi-node trend chart with zoom, crosshair, PNG & CSV export** |
+| **Language** | English-only | **Full Bilingual UI (`中文` / `EN`)** |
+
+---
+
+## Key Features (v0.1.0)
+
+- **OPC-UA Client (`opcua-core`)**: Hierarchical Address Space Tree (`Objects -> FactoryLine1`), live Data Access subscription view with `StatusCode` (`Good`/`Uncertain`/`Bad`), variable setpoint writing, and RPC Method invocation (`Call()`).
+- **BACnet/IP Client (`bacnet-core`)**: BVLC/NPDU/APDU `Who-Is` discovery packet support + Smart Building device browser (`AHU-01`, `Chiller-02`, `AI`/`AO` objects).
+- **Siemens S7 Client (`s7-core`)**: Symbolic DB address parser (`DB1.DBD0`, `DB1.DBW12`) and live tag monitoring.
+- **60fps Live Trend Chart**: Auto-scaled multi-node overlay, mouse wheel zoom (`1x–8x`), hover crosshair with exact values, one-click **PNG** & **CSV** export.
+
+## Quick Start
+
+```bash
+npm install
+cargo test -p opcua-core -p bacnet-core -p s7-core
+npm run dev          # Browser preview (Built-in Simulator)
+npm run tauri dev    # Native Rust desktop app
+npm run tauri build  # Build Windows .exe & .msi installers
+```
+
+## Sister Project
+
+* **[WireLens](https://github.com/LG0216/WireLens)** — Low-level embedded & fieldbus protocol debugger (Serial, Modbus RTU/TCP, CAN/DBC, MQTT, BLE GATT).
+
+## License & Community
+
+[MIT](./LICENSE)
+
+[Linux.do](https://linux.do/) — 友善、开放的技术社区 / A friendly, open tech community.

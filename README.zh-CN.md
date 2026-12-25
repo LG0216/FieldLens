@@ -1,0 +1,55 @@
+<div align="center">
+
+# FieldLens
+
+**面向工业自动化、PLC 产线与楼宇自控工程师的现代开源 OPC-UA / BACnet / Siemens S7 调试客户端（UaExpert / Yabe 现代开源平替）。**
+
+基于 **Rust + Tauri v2 + React + TypeScript** 构建（~2 MB 原生安装包）。
+
+[English](./README.md) | [简体中文](./README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+
+</div>
+
+---
+
+## 为什么做 FieldLens？
+
+| 对比维度 | 传统工具（UaExpert / Yabe 等） | FieldLens |
+| :--- | :--- | :--- |
+| **开源与授权** | 闭源软件或商业授权受限 | **完全免费开源（MIT 协议）** |
+| **界面与体积** | 十年前的 WinForms / Qt 界面 | **现代暗色工程 IDE 质感，~2 MB 原生桌面端** |
+| **多协议统一** | 协议割裂，每种协议装一套软件 | **统一支持 OPC-UA (`opc.tcp`) + BACnet/IP (`UDP 47808`) + Siemens S7 (`Port 102`)** |
+| **零硬件体验** | 必须接真实 PLC / 服务器才能测 | **内置模拟工厂产线、智能楼宇 AHU/冷机与 S7-1500 PLC，开箱即测** |
+| **趋势可视化** | 基础静态折线图 | **60fps 多节点实时趋势图（滚轮缩放、悬停十字光标、PNG/CSV 一键导出）** |
+| **界面语言** | 纯英文 | **100% 中 / 英文双语界面一键切换** |
+
+---
+
+## 核心功能（v0.1.0）
+
+- **OPC-UA 客户端（`opcua-core`）**：树状地址空间浏览（Address Space Tree）、实时 Data Access 订阅视图（含 `StatusCode` 质量标识）、设定值写入（Write）与远程方法调用（`Call()`）。
+- **BACnet/IP 客户端（`bacnet-core`）**：支持标准 `Who-Is` 广播探测，内置楼宇自控设备模型（空调机组 `AHU-01`、冷机 `Chiller-02`、`AI`/`AO` 点位）。
+- **Siemens S7 客户端（`s7-core`）**：支持西门子 DB 块符号地址解析（如 `DB1.DBD0`、`DB1.DBW12`）与实时点位读写。
+- **60fps 实时趋势图**：多节点自动归一化叠加显示、鼠标滚轮 `1x~8x` 缩放、悬停十字准星精确读数，支持一键导出高清 **PNG** 与 **CSV**。
+
+## 快速开始
+
+```bash
+npm install
+cargo test -p opcua-core -p bacnet-core -p s7-core
+npm run dev          # 浏览器快速预览（内置模拟产线）
+npm run tauri dev    # 启动原生 Rust 桌面端
+npm run tauri build  # 打包 Windows .exe 与 .msi 安装包
+```
+
+## 姊妹开源项目
+
+* **[WireLens](https://github.com/LG0216/WireLens)** — 偏底层总线与嵌入式协议调试工作台（串口、Modbus RTU/TCP、CAN/DBC、MQTT、BLE GATT）。
+
+## 开源协议与社区
+
+[MIT](./LICENSE)
+
+[Linux.do](https://linux.do/) — 友善、开放的技术社区 / A friendly, open tech community.

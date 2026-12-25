@@ -1,0 +1,21 @@
+[package]
+name = "fieldlens-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "fieldlens_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+opcua-core = { path = "../crates/opcua-core" }
+bacnet-core = { path = "../crates/bacnet-core" }
+s7-core = { path = "../crates/s7-core" }

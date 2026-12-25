@@ -1,0 +1,9 @@
+[package]
+name = "s7-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+opcua-core = { path = "../opcua-core" }
