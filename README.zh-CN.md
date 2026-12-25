@@ -9,8 +9,29 @@
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/LG0216/FieldLens?label=下载%20Windows%20安装包&color=10b981)](https://github.com/LG0216/FieldLens/releases/latest)
+
+<br/>
+
+![FieldLens OPC-UA 主工作台 — 地址空间节点树、60fps 实时趋势图与 Data Access 订阅视图](./docs/screenshots/opcua-workbench.png)
 
 </div>
+
+---
+
+## 直接下载（Windows 安装包）
+
+无需配置开发环境，直接前往 GitHub Releases 下载最新安装包即可使用：
+
+* **Windows 10 / 11 (64 位)**：打开 [**GitHub Releases 最新版本**](https://github.com/LG0216/FieldLens/releases/latest)，下载以下任意一种安装包：
+  * `FieldLens_0.1.0_x64-setup.exe` *（NSIS 安装包，仅 1.9 MB，推荐）*
+  * `FieldLens_0.1.0_x64_en-US.msi` *（MSI 安装包，2.8 MB）*
+
+## 界面预览
+
+| OPC-UA 工业产线模式（节点树 + 趋势图 + 属性写入） | BACnet/IP 智能楼宇模式（AHU-01 & 冷机监控） |
+| :---: | :---: |
+| ![OPC-UA 主工作台](./docs/screenshots/opcua-workbench.png) | ![BACnet/IP 智能楼宇](./docs/screenshots/bacnet-building.png) |
 
 ---
 

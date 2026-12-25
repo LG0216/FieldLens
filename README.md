@@ -9,8 +9,29 @@ Built with **Rust + Tauri v2 + React + TypeScript** (~2 MB native installer).
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/LG0216/FieldLens?label=Download%20Windows%20Installer&color=10b981)](https://github.com/LG0216/FieldLens/releases/latest)
+
+<br/>
+
+![FieldLens OPC-UA Workbench — Address Space Tree, 60fps Trend Chart & Live Data Access View](./docs/screenshots/opcua-workbench.png)
 
 </div>
+
+---
+
+## Download (Ready-to-Use Windows Installer)
+
+No build tools required — download the latest Windows x64 installer directly from GitHub Releases:
+
+* **Windows 10 / 11 (x64)**: Go to [**GitHub Releases (Latest)**](https://github.com/LG0216/FieldLens/releases/latest) and download:
+  * `FieldLens_0.1.0_x64-setup.exe` *(NSIS installer, ~1.9 MB, recommended)*
+  * `FieldLens_0.1.0_x64_en-US.msi` *(MSI installer, ~2.8 MB)*
+
+## Screenshots
+
+| OPC-UA Production Line (Address Space + Trend + Attributes) | BACnet/IP Smart Building (AHU-01 & Chiller-02) |
+| :---: | :---: |
+| ![OPC-UA Workbench](./docs/screenshots/opcua-workbench.png) | ![BACnet/IP Building](./docs/screenshots/bacnet-building.png) |
 
 ---
 
